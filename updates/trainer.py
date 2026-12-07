@@ -49,9 +49,9 @@ def train(log,cancelled):
    if repo.exists(): raise RuntimeError('불완전한 학습 엔진 폴더: '+str(repo))
    (Path(temp)/'sd-scripts-0.9.1').rename(repo)
  if not py.exists(): run([sys.executable,'-m','venv',env],label='학습 가상환경 생성')
- marker=env/'ready_numpy126_v06'
+ marker=env/'ready_numpy126_v09'
  constraints=work/'constraints-v06.txt'
- constraints.write_text('numpy==1.26.4\nopencv-python==4.11.0.86\nopencv-python-headless==4.11.0.86\nopencv-contrib-python==4.11.0.86\nopencv-contrib-python-headless==4.11.0.86\n',encoding='utf-8')
+ constraints.write_text('numpy==1.26.4\npandas==2.2.3\nopencv-python==4.8.1.78\nopencv-python-headless==4.11.0.86\nopencv-contrib-python==4.11.0.86\nopencv-contrib-python-headless==4.11.0.86\n',encoding='utf-8')
  probe=[py,'-c',"import numpy, cv2, torch, torchvision, transformers, diffusers, accelerate; from PIL import Image; assert numpy.__version__ == '1.26.4'; assert torch.cuda.is_available(), 'CUDA unavailable'; print('NumPy',numpy.__version__,'OpenCV',cv2.__version__,'GPU',torch.cuda.get_device_name(0))"]
  def repair():
   run([py,'-m','pip','install','torch==2.6.0','torchvision==0.21.0','--index-url','https://download.pytorch.org/whl/cu124'],label='PyTorch CUDA 설치 확인')
