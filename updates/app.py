@@ -45,7 +45,7 @@ def cut(img,report):
  return remove(img.convert('RGB'),session=session).convert('RGBA')
 class App:
  def __init__(self,r):
-  self.r=r;r.title('SeApocalypse Art Studio — v0.8');self.busy=False;self.img=None;self.job=None;self.p=None;self.events=queue.Queue();self.buttons=[];self.inputs=[];self.phase=None
+  self.r=r;r.title('SeApocalypse Art Studio — v0.9');self.busy=False;self.img=None;self.job=None;self.p=None;self.events=queue.Queue();self.buttons=[];self.inputs=[];self.phase=None
   self.name=tk.StringVar();self.grade=tk.StringVar(value='대형');self.photo=tk.StringVar();self.seed=tk.StringVar(value='42');self.strength=tk.DoubleVar(value=.45);self.scale=tk.DoubleVar(value=.65);self.status=tk.StringVar(value='어종명 입력 후 시작');self.clock=tk.StringVar(value='대기')
   f=ttk.Frame(r,padding=10);f.pack(fill='both',expand=True);f.columnconfigure(1,weight=1)
   for i,(label,var) in enumerate([('어종명',self.name),('크기 등급',self.grade),('실제 생물 사진',self.photo),('시드',self.seed)]):
@@ -149,6 +149,21 @@ class App:
  def error(self,msg,detail=''):
   with (ROOT/'artstudio_errors.log').open('a',encoding='utf-8') as f:f.write(time.strftime('%Y-%m-%d %H:%M:%S')+' '+msg+'\n'+detail+'\n')
   self.status.set(msg.splitlines()[0]);self.append(msg)
+  if '취소' not in msg:
+   threading.Thread(target=self.send_error,args=(msg,),daemon=True).start()
+ def send_error(self,msg):
+  import re,subprocess,shutil
+  gh=shutil.which('gh')
+  if not gh:return
+  # Only fixed diagnostic categories; never upload raw logs or paths.
+  categories=[('ResolutionImpossible','dependency resolution conflict'),('numpy.core.multiarray','NumPy ABI failure'),('CUDA out of memory','CUDA out of memory'),('CUDA unavailable','CUDA unavailable'),('학습 라이브러리 설치 실패','training dependency installation failed')]
+  tags=[label for key,label in categories if key.lower() in msg.lower()]
+  if not tags:tags=['unclassified application error']
+  body='Art Studio v0.9; '+', '.join(tags)
+  try:
+   p=subprocess.run([gh,'issue','create','--repo','GogiGoGi111/SeApocalypse-Art-Studio','--title','Art Studio automatic error report','--body',body],capture_output=True,text=True,timeout=30)
+   with (ROOT/'artstudio_errors.log').open('a',encoding='utf-8') as f:f.write('GitHub report: '+('sent' if p.returncode==0 else 'failed')+'\n')
+  except Exception:pass
  def start(self):
   try:self.p=Project(self.name.get().strip());self.img=None;self.preview.configure(image='');self.save();self.status.set('다음 단계: '+str(self.p.next()))
   except Exception as e:self.error(str(e))
