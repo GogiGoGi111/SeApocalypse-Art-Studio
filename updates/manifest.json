@@ -1,4 +1,6 @@
 {
-  "version": "0.6.0",
-  "files": {}
+  "version": "0.7.0",
+  "files": {
+    "trainer.py": "44e82c49ff0b91978c0319f0cab547e4b966827ce245d37ed455f81686fc0997"
+  }
 }
