@@ -1,7 +1,7 @@
 {
-    "version":  "0.10.1",
-    "files":  {
-                  "app.py":  "4253aca4cf2f58bd826b9b10362c492f343aaa5e2e7947d96bd443b895489df4",
-                  "trainer.py":  "d29cd98fc2f40f8be6b1c24029ae33f8d14e1073e1dadcccf8825343568149a2"
-              }
+  "version": "0.10.2",
+  "files": {
+    "app.py": "ea9a209ccda26e03d0f75bcba229855ae14b0261f55da98212922a0cfff67bda",
+    "trainer.py": "d29cd98fc2f40f8be6b1c24029ae33f8d14e1073e1dadcccf8825343568149a2"
+  }
 }
