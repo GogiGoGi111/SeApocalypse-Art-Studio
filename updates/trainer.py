@@ -22,7 +22,7 @@ def train(log,cancelled):
   if cancelled.is_set(): raise RuntimeError('학습 취소')
  def run(args,cwd=None,label='실행'):
   check(); log('단계: '+label)
-  p=subprocess.Popen(list(map(str,args)),cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding='utf-8',errors='replace',env={**os.environ,'PYTHONUNBUFFERED':'1','HF_HUB_DISABLE_SYMLINKS_WARNING':'1','PIP_DISABLE_PIP_VERSION_CHECK':'1'})
+  p=subprocess.Popen(list(map(str,args)),cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding='utf-8',errors='replace',env={**os.environ,'PYTHONUNBUFFERED':'1','PYTHONUTF8':'1','PYTHONIOENCODING':'utf-8','HF_HUB_DISABLE_SYMLINKS_WARNING':'1','PIP_DISABLE_PIP_VERSION_CHECK':'1'})
   def stop():
    while p.poll() is None:
     if cancelled.wait(.3):
