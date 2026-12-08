@@ -56,21 +56,25 @@ def generate(photo,view,grade,seed,strength,scale,report):
  size=(768,768) if view in ('정면','후면') else (1024,512)
  source=prepare_source(photo,view,size,report)
  direction={'원화':'left facing side profile','정면':'orthographic front head-on view','후면':'orthographic rear tail-on view'}[view]
- prompt=f'seapocalypse_style, single fish, {direction}, accurate anatomy, low-poly 3D, pixel clusters, 70% pixel art 30% painterly detail, restrained colors, subtle shading, no rim light, plain dark background, full body, texture {GRADES[grade]}'
+ prompt=f'seapocalypse_style, single fish, {direction}, accurate anatomy, slightly open mouth, low-poly 3D mesh, pixel clusters, matte surface, soft diffuse light, stepped shading, muted natural colors, full body, plain background, {GRADES[grade]}'
  report('이미지 생성')
  def callback(p,i,t,k):
   report('이미지 생성',i+1,p.num_timesteps);return k
- return pipe(prompt=prompt,negative_prompt='photorealistic, flat vector, outline, glow, bloom, harsh specular, cast shadow, extra fins, text, multiple fish, cropped, noise',image=source,strength=strength,num_inference_steps=32,guidance_scale=5.0,callback_on_step_end=callback,generator=torch.Generator('cpu').manual_seed(seed)).images[0]
+ return pipe(prompt=prompt,negative_prompt='photorealistic, flat vector, outline, glow, bloom, harsh specular, cast shadow, extra fins, text, multiple fish, cropped, noise, closed mouth, metallic glare, hard shadows, excessive triangles, jagged silhouette',image=source,strength=strength,num_inference_steps=32,guidance_scale=5.0,callback_on_step_end=callback,generator=torch.Generator('cpu').manual_seed(seed)).images[0]
 def cut(img,report):
  global session
  report('배경 제거 모델 준비')
  from rembg import remove,new_session
  if session is None:session=new_session('u2net',providers=['CPUExecutionProvider'])
  report('배경 제거')
- return remove(img.convert('RGB'),session=session).convert('RGBA')
+ out=remove(img.convert('RGB'),session=session).convert('RGBA')
+ from PIL import ImageFilter
+ alpha=out.getchannel('A')
+ out.putalpha(alpha.filter(ImageFilter.GaussianBlur(0.55)))
+ return out
 class App:
  def __init__(self,r):
-  self.r=r;r.title('SeApocalypse Art Studio — v0.10.2');self.busy=False;self.img=None;self.job=None;self.p=None;self.events=queue.Queue();self.buttons=[];self.inputs=[];self.phase=None
+  self.r=r;r.title('SeApocalypse Art Studio — v0.10.3');self.busy=False;self.img=None;self.job=None;self.p=None;self.events=queue.Queue();self.buttons=[];self.inputs=[];self.phase=None
   self.name=tk.StringVar();self.grade=tk.StringVar(value='대형');self.photo=tk.StringVar();self.seed=tk.StringVar(value='42');self.strength=tk.DoubleVar(value=.45);self.scale=tk.DoubleVar(value=.65);self.status=tk.StringVar(value='어종명 입력 후 시작');self.clock=tk.StringVar(value='대기')
   f=ttk.Frame(r,padding=10);f.pack(fill='both',expand=True);f.columnconfigure(1,weight=1)
   for i,(label,var) in enumerate([('어종명',self.name),('크기 등급',self.grade),('실제 생물 사진',self.photo),('시드',self.seed)]):
