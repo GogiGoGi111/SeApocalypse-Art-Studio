@@ -4,6 +4,9 @@ from PIL import Image,ImageOps,ImageTk,ImageGrab
 from core import *
 from references import references
 import threading,time,traceback,uuid,queue,os
+import sys,subprocess,importlib.util
+if importlib.util.find_spec('peft') is None:
+ subprocess.check_call([sys.executable,'-m','pip','install','--no-deps','peft==0.13.2'])
 pipe=None
 active_lora=None
 session=None
@@ -45,7 +48,7 @@ def cut(img,report):
  return remove(img.convert('RGB'),session=session).convert('RGBA')
 class App:
  def __init__(self,r):
-  self.r=r;r.title('SeApocalypse Art Studio — v0.9');self.busy=False;self.img=None;self.job=None;self.p=None;self.events=queue.Queue();self.buttons=[];self.inputs=[];self.phase=None
+  self.r=r;r.title('SeApocalypse Art Studio — v0.10');self.busy=False;self.img=None;self.job=None;self.p=None;self.events=queue.Queue();self.buttons=[];self.inputs=[];self.phase=None
   self.name=tk.StringVar();self.grade=tk.StringVar(value='대형');self.photo=tk.StringVar();self.seed=tk.StringVar(value='42');self.strength=tk.DoubleVar(value=.45);self.scale=tk.DoubleVar(value=.65);self.status=tk.StringVar(value='어종명 입력 후 시작');self.clock=tk.StringVar(value='대기')
   f=ttk.Frame(r,padding=10);f.pack(fill='both',expand=True);f.columnconfigure(1,weight=1)
   for i,(label,var) in enumerate([('어종명',self.name),('크기 등급',self.grade),('실제 생물 사진',self.photo),('시드',self.seed)]):
